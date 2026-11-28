@@ -10,7 +10,7 @@ const games = [
   { name: "Matrix Pulse", file: "IMG_5385.PNG", pillar: "Memory & AI", caption: "Memorize the cells that flash on a 4×4 grid and tap them back from memory." },
   { name: "Symmetry Pegs", file: "IMG_4887.PNG", pillar: "Logic", caption: "Find the mirror positions and complete the pattern by placing the missing pegs." },
   { name: "Focus Count", file: "IMG_5383.PNG", pillar: "Spatial", caption: "Scan the field, count the targets, and choose how long you want the round to last." },
-  { name: "More Gameplay", file: "IMG_5379.PNG", pillar: "Gameplay", caption: "See another Brain8 challenge from the 36-game arcade." },
+  { name: "More Gameplay", file: "IMG_5379.PNG", pillar: "Daily rewards", caption: "Spin the daily reward wheel for a chance to win an in-game prize." },
 ];
 
 function indexAt(index: number) {

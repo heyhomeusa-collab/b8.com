@@ -27,7 +27,7 @@ Place the original files in `public/images/` using the exact capitalization belo
 | `IMG_5385.PNG` | Matrix Pulse |
 | `IMG_4887.PNG` | Symmetry Pegs |
 | `IMG_5383.PNG` | Focus Count |
-| `IMG_5379.PNG` | More Gameplay |
+| `IMG_5379.PNG` | More Gameplay (daily reward wheel) |
 
 ## Store launch
 
