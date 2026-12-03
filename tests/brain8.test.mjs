@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import ts from "typescript";
 import studio from "../lib/brain8-studio-settings.json" with { type: "json" };
-import { B8LemniscateField, drawPulseExtras, makeSparks } from "../lib/lemniscate.mjs";
+import { B8LemniscateField, drawPulseExtras, horizontalProjection, makeSparks, queueSynapsePulse } from "../lib/lemniscate.mjs";
 import { storeListing } from "../lib/storeLinks.mjs";
 
 test("preserves the selected studio settings and units", () => {
@@ -50,6 +52,51 @@ test("draws the rotated spectrum lemniscate and renders a deterministic spark bu
   const stopsAfterPulse = stops.length;
   drawPulseExtras(field, [{ age: 1.4, duration: 1.4, power: 2 }], [], studio.background);
   assert.equal(stops.length, stopsAfterPulse);
+
+  let pending = { waves: [], sparks: [] };
+  for (let burst = 0; burst < 20; burst++) {
+    pending = queueSynapsePulse(field, pending.waves, pending.sparks, studio.synapsePulse, burst);
+    assert.ok(pending.waves.length <= 4);
+    assert.ok(pending.sparks.length <= 48);
+  }
+  assert.equal(pending.waves.length, 4);
+  assert.equal(pending.sparks.length, 48);
+  assert.ok(pending.waves.every(({ age, duration, power }) => age === 0 && duration === 1.4 && power === 2));
+});
+
+test("preserves mobile projection, interpolates tablet and caps the desktop factor", () => {
+  assert.equal(horizontalProjection(1.3, 390, 2.28), horizontalProjection(1.3, 390, 1.55));
+  assert.equal(horizontalProjection(2.2, 767, 2.28), 1.55);
+  assert.equal(horizontalProjection(2.2, 768, 2.28), 1.55);
+  assert.ok(horizontalProjection(2.2, 1024, 2.28) > 1.55);
+  assert.ok(horizontalProjection(2.2, 1024, 2.28) < 2.28);
+  assert.equal(horizontalProjection(2.2, 1440, 2.28), 2.28);
+  assert.equal(horizontalProjection(4, 1920, 2.28), 2.28);
+  assert.equal(horizontalProjection(4, 1920, 1.55), 1.55);
+});
+
+test("survives an unavailable or throwing browser Canvas context", () => {
+  for (const getContext of [() => null, () => { throw new Error("Context unavailable"); }]) {
+    const field = new B8LemniscateField({ getContext }, {});
+    assert.equal(field.ctx, null);
+    assert.doesNotThrow(() => field.renderAt(0));
+  }
+});
+
+test("keeps the ranked mode cross-pillar and unsupported content out of game filters", async () => {
+  const file = new URL("../lib/arcade.ts", import.meta.url);
+  const { outputText } = ts.transpileModule(readFileSync(file, "utf8"), {
+    fileName: "arcade.ts",
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  });
+  const { gamePreviews } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+  assert.equal(gamePreviews("all").length, 5);
+  assert.equal(gamePreviews("all").filter((game) => !game.pillar)[0].name, "Ranked Gauntlet");
+  assert.ok(gamePreviews("all").every((game) => game.name !== "Daily Spin"));
+  assert.deepEqual(gamePreviews("calculation"), []);
+  assert.deepEqual(gamePreviews("logic").map((game) => game.name), ["Symmetry Pegs"]);
+  assert.deepEqual(gamePreviews("spatial").map((game) => game.name), ["3D Cube Stack", "Focus Count"]);
+  assert.deepEqual(gamePreviews("memory").map((game) => game.name), ["Matrix Pulse"]);
 });
 
 test("activates each store only for an HTTPS listing on its platform", () => {

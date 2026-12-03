@@ -44,11 +44,15 @@ Run `npm run dev`. For optional, reproducible overrides, create the ignored `bra
   "intensity": 1.5, "spread": 0.8, "speed": 1,
   "logoWidth": 87, "opacityMin": 0.89, "opacityMax": 1, "logoOffset": 0,
   "titleScale": 1, "spacing": 1, "brightness": 1,
-  "glassOpacity": 0.72, "cardGlow": 0.11, "viewport": 0
+  "glassOpacity": 0.72, "cardGlow": 0.11, "viewport": 0,
+  "desktopProjection": 2.28, "desktopFieldWidth": 1480,
+  "desktopFieldHeight": 108, "desktopFade": 15
 }
 ```
 
 `viewport` caps the landing area width in pixels for layout review. Use the browser viewport controls to exercise actual media queries. Use 0 for the normal full-width preview.
+
+The desktop field projection is a horizontal multiplier. The stage cap is in CSS pixels, and field height and each edge fade are percentages of the existing scene and canvas respectively. A v1.0.0 comparison uses 1.55, 1120, 100 and 11 for those four values. Remove the local JSON to restore the v1.1.0 defaults.
 
 ## Vercel deployment
 

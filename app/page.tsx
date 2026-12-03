@@ -18,6 +18,10 @@ export default function Home() {
     "--field-brightness": preview.brightness,
     "--glass-opacity": preview.glassOpacity,
     "--card-glow": preview.cardGlow,
+    "--desktop-field-width": `${preview.desktopFieldWidth}px`,
+    "--desktop-field-height": `${preview.desktopFieldHeight}%`,
+    "--desktop-field-fade": `${preview.desktopFade}%`,
+    "--field-viewport-cap": preview.viewport ? `${preview.viewport}px` : "100vw",
     maxWidth: preview.viewport ? `${preview.viewport}px` : undefined,
   } as CSSProperties;
 
@@ -70,14 +74,20 @@ export default function Home() {
       <section className="section-shell content-section" id="progression" aria-labelledby="progress-heading">
         <div className="progress-card glass">
           <div className="progress-copy">
-            <TrendingUp size={30} aria-hidden="true" />
             <h2 id="progress-heading">More than a game.<br />A journey.</h2>
-            <p>Revisit your favorite challenges and see how each round compares with your best score.</p>
+            <div className="progress-feature">
+              <span className="progress-feature-icon"><TrendingUp size={22} aria-hidden="true" /></span>
+              <div>
+                <h3>Personal bests</h3>
+                <p>In Focus Count, you can see your best score and the target to win before you play. Choose a 15-, 20-, or 30-second round and take another run at your best.</p>
+              </div>
+            </div>
             <a className="button button-secondary" href="#preview">Explore game previews</a>
           </div>
-          <div className="progress-capture">
-            <Image src="/images/IMG_5383.PNG" width={1320} height={1868} sizes="(max-width: 650px) 66vw, 255px" alt="Focus Count results and best score in Brain8" />
-          </div>
+          <figure className="progress-capture">
+            <Image src="/images/IMG_5383-gallery.webp" width={780} height={1104} sizes="(max-width: 650px) 66vw, 255px" alt="Brain8 Focus Count showing the best score, target to win and round duration options" />
+            <figcaption>Focus Count · In-app preview</figcaption>
+          </figure>
         </div>
       </section>
 

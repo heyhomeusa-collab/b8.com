@@ -173,6 +173,15 @@ button:disabled { cursor: default; }
   filter: brightness(var(--field-brightness, 1));
   mask-image: linear-gradient(transparent, #000 11% 89%, transparent);
 }
+@media (min-width: 768px) and (min-height: 541px) {
+  .brand-field {
+    inset: 50% auto auto 50%;
+    width: min(calc(min(100vw, var(--field-viewport-cap)) - 2 * var(--gutter)), var(--desktop-field-width));
+    height: var(--desktop-field-height);
+    transform: translate(-50%, -50%);
+    mask-image: linear-gradient(transparent, #000 var(--desktop-field-fade) calc(100% - var(--desktop-field-fade)), transparent);
+  }
+}
 .brand-emblem-container { z-index: 1; display: grid; width: min(84%, 25rem); place-items: center; }
 .brand-emblem-button {
   position: relative;
@@ -235,18 +244,47 @@ button:disabled { cursor: default; }
   overflow: hidden;
   background-image: linear-gradient(142deg, color-mix(in srgb, var(--accent) calc(var(--card-glow) * 100%), transparent), transparent 62%);
 }
-.pillar-card[data-selected="true"], .pillar-card:focus-within, .pillar-card:hover { border-color: color-mix(in srgb, var(--accent), #33304a 54%); }
+.pillar-card { transition: border-color .18s ease, box-shadow .18s ease; }
+.pillar-card[data-selected="true"], .pillar-card:focus-within, .pillar-card:hover {
+  border-color: color-mix(in srgb, var(--accent), #33304a 54%);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 13%, transparent), inset 0 1px 0 rgb(236 225 251 / .08);
+}
+.pillar-title { display: flex; align-items: center; gap: .65rem; }
 .pillar-icon {
   display: grid;
   place-items: center;
-  width: 2.95rem;
-  height: 2.95rem;
+  width: 2.05rem;
+  height: 2.05rem;
+  flex: none;
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 11%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
-  border-radius: .78rem;
-  margin-bottom: 1.25rem;
+  border-radius: .57rem;
 }
+.pillar-art {
+  display: grid;
+  width: 100%;
+  min-height: 5.6rem;
+  height: clamp(5.6rem, 10.5vw, 8.15rem);
+  margin: .86rem 0 .55rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: .8rem;
+  color: var(--accent);
+  background:
+    radial-gradient(ellipse 72% 87% at 54% 48%, color-mix(in srgb, var(--accent) 13%, transparent), transparent),
+    repeating-linear-gradient(90deg, transparent 0 16px, #a890c50c 16px 17px),
+    #100c1a;
+}
+.pillar-art svg {
+  width: min(100%, 12rem);
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  transition: transform .2s ease;
+}
+.pillar-card:focus-within .pillar-art svg, .pillar-card:hover .pillar-art svg { transform: translateY(-2px); }
+.pillar-equation { font: 600 24px var(--font-mono); }
 .pillar-card h3, .mode-card h3, .ranked-strip h3, .store-card h3 {
   font-size: clamp(1.23rem, 2.1vw, 1.5rem);
   font-weight: 600;
@@ -289,11 +327,11 @@ button:disabled { cursor: default; }
   touch-action: pan-y;
   background: radial-gradient(ellipse 65% 79% at 51% 56%, #2d1b4a, #111020 61%, #0a0915 100%);
 }
-.device-hero { width: min(64%, 14.9rem); z-index: 2; animation: enter-game .24s ease both; }
-.device-side { position: absolute; top: 50%; z-index: 1; width: min(29%, 11.4rem); opacity: .53; transition: opacity .18s ease; }
+.device-hero { width: min(64%, 15.6rem); z-index: 2; animation: enter-game .24s ease both; }
+.device-side { position: absolute; top: 50%; z-index: 1; width: min(29%, 11.4rem); opacity: .66; transition: opacity .18s ease; }
 .device-side:hover, .device-side:focus-visible { opacity: .9; }
-.device-left { left: 50%; transform: translate(-136%, -50%) rotate(-12deg); }
-.device-right { right: 50%; transform: translate(136%, -50%) rotate(12deg); }
+.device-left { left: 50%; transform: translate(-144%, -50%) rotate(-10deg); }
+.device-right { right: 50%; transform: translate(144%, -50%) rotate(10deg); }
 @keyframes enter-game { from { opacity: .5; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .phone-frame {
   padding: .4rem;
@@ -352,10 +390,36 @@ button:disabled { cursor: default; }
   overflow: hidden;
   background-image: radial-gradient(ellipse at 82% 56%, rgb(111 64 170 / .25), transparent 66%);
 }
-.progress-copy h2 { margin: .85rem 0; }
-.progress-copy p { max-width: 26rem; margin-bottom: 1.25rem; }
-.progress-capture { justify-self: center; width: min(100%, 15.5rem); }
+.progress-copy h2 { margin: 0 0 1.3rem; }
+.progress-feature {
+  display: flex;
+  align-items: start;
+  gap: .8rem;
+  max-width: 28rem;
+  padding: 1rem;
+  margin-bottom: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  background: rgb(14 11 24 / .62);
+}
+.progress-feature h3 { font-size: 1.16rem; font-weight: 600; }
+.progress-feature p { margin-top: .22rem; }
+.progress-feature-icon {
+  display: grid;
+  flex: 0 0 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border: 1px solid #ad82e75b;
+  border-radius: .65rem;
+  background: #b568f620;
+  color: #e0c8ff;
+}
+.progress-capture {
+  justify-self: center;
+  width: min(100%, 15.5rem);
+}
 .progress-capture img { display: block; width: 100%; height: auto; border: 1px solid #564674; border-radius: 1rem; box-shadow: 0 16px 45px #090711; }
+.progress-capture figcaption { margin-top: .7rem; color: var(--muted); font-size: .87rem; text-align: center; }
 .download-hub { background-image: radial-gradient(ellipse at 76% 48%, rgb(42 93 111 / .24), transparent 68%); }
 .download-hub > div > p { margin: .7rem 0 .5rem; }
 .store-contact { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--key); text-decoration: underline; text-underline-offset: .23em; }
@@ -429,12 +493,21 @@ button:disabled { cursor: default; }
 @media (max-width: 390px) {
   .nav-cta { padding-inline: .7rem; }
   .pillar-card { padding: .7rem; }
+  .pillar-title { gap: .4rem; }
+  .pillar-icon { width: 1.65rem; height: 1.65rem; }
+  .pillar-icon svg { width: 16px; }
   .pillar-card p { margin-bottom: .4rem; }
   .mode-grid { grid-template-columns: 1fr; }
   .mode-card { min-height: 0; }
   .footer-inner { grid-template-columns: 1fr; }
   .footer-inner nav { grid-row: auto; }
   .footer-inner > p { justify-self: start; text-align: left; }
+}
+@media (max-width: 360px) {
+  .pillars-grid { grid-template-columns: 1fr; }
+  .pillar-card { display: grid; grid-template-columns: 1fr 42%; column-gap: .65rem; }
+  .pillar-card > :not(.pillar-art) { grid-column: 1; }
+  .pillar-art { grid-column: 2; grid-row: 1 / 4; align-self: center; margin: 0; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .hero { padding-top: 1rem; }

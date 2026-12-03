@@ -16,6 +16,10 @@ export const previewDefaults = {
   glassOpacity: 0.72,
   cardGlow: 0.11,
   viewport: 0,
+  desktopProjection: 2.28,
+  desktopFieldWidth: 1480,
+  desktopFieldHeight: 108,
+  desktopFade: 15,
 };
 
 export type Brain8Preview = typeof previewDefaults;
@@ -28,7 +32,9 @@ export function readBrain8Preview(): Brain8Preview {
       intensity: [0, 3], spread: [0.35, 1.15], speed: [0, 3], logoWidth: [50, 100],
       opacityMin: [0.25, 1], opacityMax: [0.25, 1], logoOffset: [-60, 60],
       titleScale: [0.65, 1.35], spacing: [0.75, 1.4], brightness: [0.5, 1.7],
-      glassOpacity: [0.25, 0.95], cardGlow: [0, 0.5], viewport: [0, 1440],
+      glassOpacity: [0.25, 0.95], cardGlow: [0, 0.5], viewport: [0, 1920],
+      desktopProjection: [1.55, 2.6], desktopFieldWidth: [1120, 1840],
+      desktopFieldHeight: [100, 115], desktopFade: [8, 22],
     };
     const settings = { ...previewDefaults };
     for (const key of Object.keys(bounds) as (keyof Brain8Preview)[]) {

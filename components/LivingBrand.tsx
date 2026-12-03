@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import studio from "@/lib/brain8-studio-settings.json";
 import type { Brain8Preview } from "@/lib/brain8Preview";
-import { B8LemniscateField, drawPulseExtras, makeSparks } from "@/lib/lemniscate.mjs";
+import { B8LemniscateField, drawPulseExtras, queueSynapsePulse, type makeSparks } from "@/lib/lemniscate.mjs";
 
 const TAU = Math.PI * 2;
 const MAX_DPR = 1.75;
@@ -37,6 +37,8 @@ export function LivingBrand({ settings }: { settings: Brain8Preview }) {
       centerY: 0.5,
       phaseOffset: 0,
       pulseScale: synapsePulse.intensity,
+      desktopProjection: settings.desktopProjection,
+      viewportWidth: 0,
     });
     if (!field.ctx) {
       pulse.current = () => setFeedback("The synapse pulse is unavailable on this device.");
@@ -45,6 +47,7 @@ export function LivingBrand({ settings }: { settings: Brain8Preview }) {
 
     const context = field.ctx;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const panorama = window.matchMedia("(min-width: 768px) and (min-height: 541px)");
     let visible = false;
     let frame = 0;
     let last = 0;
@@ -110,9 +113,15 @@ export function LivingBrand({ settings }: { settings: Brain8Preview }) {
       const { width, height } = canvas!.getBoundingClientRect();
       if (!width || !height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      canvas!.width = Math.round(width * dpr);
-      canvas!.height = Math.round(height * dpr);
+      const vw = panorama.matches ? Math.min(window.innerWidth, settings.viewport || window.innerWidth) : 0;
+      const pixelsWide = Math.round(width * dpr);
+      const pixelsHigh = Math.round(height * dpr);
+      if (canvas!.width === pixelsWide && canvas!.height === pixelsHigh &&
+          field.width === width && field.height === height && field.options.viewportWidth === vw) return;
+      canvas!.width = pixelsWide;
+      canvas!.height = pixelsHigh;
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      field.options.viewportWidth = vw;
       field.resize(width, height);
       draw();
     }
@@ -124,8 +133,7 @@ export function LivingBrand({ settings }: { settings: Brain8Preview }) {
       }
       if (!visible || document.hidden) return;
       setFeedback("");
-      waves = [...waves, { age: 0, duration: synapsePulse.durationSeconds, power: synapsePulse.intensity }].slice(-4);
-      sparks = [...sparks, ...makeSparks(field, synapsePulse.intensity, ++serial)].slice(-48);
+      ({ waves, sparks } = queueSynapsePulse(field, waves, sparks, synapsePulse, ++serial));
       draw();
     };
 
@@ -134,7 +142,7 @@ export function LivingBrand({ settings }: { settings: Brain8Preview }) {
       visible = entry.isIntersecting;
       sync();
     });
-    sizeObserver.observe(root);
+    sizeObserver.observe(canvas);
     viewObserver.observe(root);
     window.addEventListener("resize", resize);
     motion.addEventListener("change", sync);

@@ -14,12 +14,15 @@ export const burstModes = [
 ] as const;
 
 export const games = [
-  { name: "Ranked Gauntlet", file: "IMG_5349.PNG", pillar: null, label: "Ranked mode", caption: "Play across all four pillars in the ranked Cognitive Gauntlet." },
-  { name: "3D Cube Stack", file: "IMG_5384.PNG", pillar: "spatial", label: "Spatial", caption: "Count the cubes in the structure, including the ones hidden underneath." },
-  { name: "Matrix Pulse", file: "IMG_5385.PNG", pillar: "memory", label: "Memory", caption: "Remember the tiles that flash on a 4×4 grid, then tap them back from memory." },
-  { name: "Symmetry Pegs", file: "IMG_4887.PNG", pillar: "logic", label: "Logic", caption: "Find the mirror positions and place the missing pegs." },
-  { name: "Focus Count", file: "IMG_5383.PNG", pillar: "spatial", label: "Spatial", caption: "Scan the board for matching shapes and choose a 15-, 20-, or 30-second round." },
-  { name: "Daily Spin", file: "IMG_5379.PNG", pillar: null, label: "In the app", caption: "A look at the Daily Spin screen in the current gallery." },
+  { name: "Ranked Gauntlet", file: "IMG_5349-gallery.webp", pillar: null, label: "Cross-pillar ranked mode", caption: "Play across all four pillars in the ranked Cognitive Gauntlet." },
+  { name: "3D Cube Stack", file: "IMG_5384-gallery.webp", pillar: "spatial", label: "Spatial", caption: "Count the cubes in the structure, including the ones hidden underneath." },
+  { name: "Matrix Pulse", file: "IMG_5385-gallery.webp", pillar: "memory", label: "Memory", caption: "Remember the tiles that flash on a 4×4 grid, then tap them back from memory." },
+  { name: "Symmetry Pegs", file: "IMG_4887-gallery.webp", pillar: "logic", label: "Logic", caption: "Find the mirror positions and place the missing pegs." },
+  { name: "Focus Count", file: "IMG_5383-gallery.webp", pillar: "spatial", label: "Spatial", caption: "Scan the board for matching shapes and choose a 15-, 20-, or 30-second round." },
 ] as const;
 
 export type ArcadeGame = typeof games[number];
+
+export function gamePreviews(filter: Pillar | "all"): readonly ArcadeGame[] {
+  return filter === "all" ? games : games.filter((game) => game.pillar === filter);
+}

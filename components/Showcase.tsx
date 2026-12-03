@@ -3,7 +3,8 @@
 import { Box, Brain, ChevronLeft, ChevronRight, Divide, Shapes } from "lucide-react";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AssetImage } from "@/components/AssetImage";
-import { games, pillars, type ArcadeGame, type Pillar } from "@/lib/arcade";
+import { PillarArtwork } from "@/components/PillarArtwork";
+import { gamePreviews, pillars, type ArcadeGame, type Pillar } from "@/lib/arcade";
 
 const icons = { logic: Shapes, calculation: Divide, spatial: Box, memory: Brain };
 type Filter = Pillar | "all";
@@ -31,7 +32,7 @@ export function Showcase() {
   const [filter, setFilter] = useState<Filter>("all");
   const [active, setActive] = useState(0);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const displayed = games.filter((game) => filter === "all" || game.pillar === filter);
+  const displayed = gamePreviews(filter);
   const game = displayed[active];
   const canCycle = displayed.length > 1;
   const previous = canCycle ? displayed[wrap(active - 1, displayed.length)] : null;
@@ -71,16 +72,19 @@ export function Showcase() {
             const Icon = icons[id];
             return (
               <article className="pillar-card glass" key={id} style={{ "--accent": color } as CSSProperties} data-selected={filter === id}>
-                <span className="pillar-icon"><Icon size={25} strokeWidth={1.65} aria-hidden="true" /></span>
-                <h3>{name}</h3>
+                <div className="pillar-title">
+                  <span className="pillar-icon"><Icon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
+                  <h3>{name}</h3>
+                </div>
+                <PillarArtwork pillar={id} />
                 <p>{detail}</p>
-                <a href="#preview" aria-label={`Explore ${name} games`} onClick={() => selectFilter(id)}>Explore games <ChevronRight size={15} aria-hidden="true" /></a>
+                <a href="#preview" onClick={() => selectFilter(id)}>Explore games<span className="sr-only"> in {name}</span><ChevronRight size={15} aria-hidden="true" /></a>
               </article>
             );
           })}
         </div>
       </section>
-      <section className="section-shell content-section" id="preview" aria-labelledby="preview-heading">
+      <section className="section-shell content-section" id="preview" aria-labelledby="preview-heading" tabIndex={-1}>
         <div className="section-heading section-heading-row">
           <h2 id="preview-heading">Inside the arcade.</h2>
           <p>See real screens from Brain8.</p>
@@ -122,9 +126,9 @@ export function Showcase() {
                     <h3>{game.name}</h3>
                     <p>{game.caption}</p>
                   </div>
-                  <div className="showcase-controls" aria-label="Change preview">
+                  <div className="showcase-controls" role="group" aria-label="Change preview">
                     <button type="button" onClick={() => move(-1)} aria-label="Previous game" disabled={!canCycle}><ChevronLeft size={21} aria-hidden="true" /></button>
-                    <span aria-label={`Preview ${active + 1} of ${displayed.length}`}>{active + 1} / {displayed.length}</span>
+                    <span aria-live="polite" aria-atomic="true"><span className="sr-only">Preview </span>{active + 1} / {displayed.length}</span>
                     <button type="button" onClick={() => move(1)} aria-label="Next game" disabled={!canCycle}><ChevronRight size={21} aria-hidden="true" /></button>
                   </div>
                 </div>
