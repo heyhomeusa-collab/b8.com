@@ -1,8 +1,8 @@
 export const pillars = [
-  { id: "logic", name: "Logic", color: "#A889FF", detail: "Find the rule, read the pattern, and complete the symmetry." },
-  { id: "calculation", name: "Calculation", color: "#F8BA65", detail: "Make quick decisions with numbers and solve mental arithmetic under time pressure." },
-  { id: "spatial", name: "Spatial", color: "#70A5FF", detail: "Work with shapes, positions, and structures you can see in three dimensions." },
-  { id: "memory", name: "Memory", color: "#71EFC8", detail: "Observe what flashes, hold it in mind, and recall it when the board clears." },
+  { id: "logic", name: "Logic", color: "#A889FF", detail: "Find the rule, compare patterns, and reason through each challenge." },
+  { id: "calculation", name: "Calculation", color: "#F8BA65", detail: "Work with numbers, operators, and elapsed time under a timer." },
+  { id: "spatial", name: "Spatial", color: "#70A5FF", detail: "Read shapes, structures, and visual measurements." },
+  { id: "memory", name: "Memory & Focus", color: "#71EFC8", detail: "Hold details in mind and focus on the cue that matters." },
 ] as const;
 
 export type Pillar = typeof pillars[number]["id"];
@@ -13,15 +13,61 @@ export const burstModes = [
   { name: "Max", seconds: 30, detail: "The longest timed burst of the three.", color: "#38E2AD" },
 ] as const;
 
-export const games = [
-  { name: "Ranked Gauntlet", file: "IMG_5349-gallery.webp", pillar: null, label: "Cross-pillar ranked mode", caption: "Play across all four pillars in the ranked Cognitive Gauntlet." },
-  { name: "3D Cube Stack", file: "IMG_5384-gallery.webp", pillar: "spatial", label: "Spatial", caption: "Count the cubes in the structure, including the ones hidden underneath." },
-  { name: "Matrix Pulse", file: "IMG_5385-gallery.webp", pillar: "memory", label: "Memory", caption: "Remember the tiles that flash on a 4×4 grid, then tap them back from memory." },
-  { name: "Symmetry Pegs", file: "IMG_4887-gallery.webp", pillar: "logic", label: "Logic", caption: "Find the mirror positions and place the missing pegs." },
-  { name: "Focus Count", file: "IMG_5383-gallery.webp", pillar: "spatial", label: "Spatial", caption: "Scan the board for matching shapes and choose a 15-, 20-, or 30-second round." },
-] as const;
+export type GameScreen = { file: string; label: string; alt: string };
+export type ArcadeGame = {
+  name: string;
+  pillar: Pillar;
+  label: string;
+  color: string;
+  caption: string;
+  screens: readonly GameScreen[];
+};
 
-export type ArcadeGame = typeof games[number];
+export const games = [
+  {
+    name: "Tactile Scales", pillar: "logic", label: "Logic", color: "#A889FF",
+    caption: "Compare the balances and choose the shape with the greatest weight.",
+    screens: [{ file: "B8_Logic_Tactile_Scales.webp", label: "Gameplay", alt: "Brain8 Tactile Scales puzzle with balance scales and four shape choices." }],
+  },
+  {
+    name: "Operator Pop", pillar: "calculation", label: "Calculation", color: "#F8BA65",
+    caption: "Choose the missing operator to complete the equation.",
+    screens: [{ file: "B8_Calc_Operator_Pop.webp", label: "Gameplay", alt: "Brain8 Operator Pop arithmetic puzzle with a missing operator and answer choices." }],
+  },
+  {
+    name: "3D Cube Stack", pillar: "spatial", label: "Spatial", color: "#70A5FF",
+    caption: "Count the cubes in the isometric stack.",
+    screens: [{ file: "B8_Spatial_3D_Cube_Stack.webp", label: "Gameplay", alt: "Brain8 3D Cube Stack puzzle with an isometric block stack and number choices." }],
+  },
+  {
+    name: "Stroop Drops", pillar: "memory", label: "Memory & Focus", color: "#71EFC8",
+    caption: "Choose the drop’s color while ignoring the word printed inside it.",
+    screens: [{ file: "B8_Memory_Stroop_Drops.webp", label: "Gameplay", alt: "Brain8 Stroop Drops puzzle with a green drop labeled YELLOW and color choices." }],
+  },
+  {
+    name: "Symbol Match", pillar: "logic", label: "Logic", color: "#A889FF",
+    caption: "Find and select the symbol that exactly matches the target.",
+    screens: [{ file: "B8_Logic_Symbol_Match.webp", label: "Gameplay", alt: "Brain8 Symbol Match puzzle with a target geometric symbol and four answers." }],
+  },
+  {
+    name: "Time Difference", pillar: "calculation", label: "Calculation", color: "#F8BA65",
+    caption: "Work out the elapsed time between two digital clock readings.",
+    screens: [{ file: "B8_Calc_Time_Difference.webp", label: "Gameplay", alt: "Brain8 Time Difference puzzle with two digital clocks and elapsed-time choices." }],
+  },
+  {
+    name: "Analog PSI Gauge", pillar: "spatial", label: "Spatial", color: "#70A5FF",
+    caption: "Choose the gauge whose reading falls in the green safe zone.",
+    screens: [{ file: "B8_Spatial_Analog_PSI_Gauge.webp", label: "Gameplay", alt: "Brain8 Analog PSI Gauge puzzle with three pressure gauges and green safe zones." }],
+  },
+  {
+    name: "Order Recall", pillar: "memory", label: "Memory & Focus", color: "#71EFC8",
+    caption: "Study the numbered tiles, then recall their order after they are covered.",
+    screens: [
+      { file: "B8_Memory_Order_Recall_Reveal.webp", label: "Memorize", alt: "Brain8 Order Recall memorization phase with four numbered tiles visible on a grid." },
+      { file: "B8_Memory_Order_Recall.webp", label: "Recall", alt: "Brain8 Order Recall response phase with covered tiles and an order control." },
+    ],
+  },
+] as const satisfies readonly ArcadeGame[];
 
 export function gamePreviews(filter: Pillar | "all"): readonly ArcadeGame[] {
   return filter === "all" ? games : games.filter((game) => game.pillar === filter);

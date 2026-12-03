@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Crosshair, Grid2X2, Timer, TrendingUp } from "lucide-react";
 import type { CSSProperties } from "react";
+import { CaptureSelector, type CaptureOption } from "@/components/CaptureSelector";
 import { DownloadHub } from "@/components/DownloadHub";
 import { LivingBrand } from "@/components/LivingBrand";
 import { Showcase } from "@/components/Showcase";
@@ -9,6 +10,60 @@ import { burstModes } from "@/lib/arcade";
 import { readBrain8Preview } from "@/lib/brain8Preview";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const modeCaptures = [
+  {
+    file: "B8_Sprint_Flow_Max.webp",
+    label: "Timed rounds",
+    eyebrow: "Symbol Match · first-run screen",
+    title: "Sprint, Flow and Max",
+    description: "This captured Symbol Match screen shows 15-, 20-, and 30-second choices. The free baseline offer pictured is specific to this capture.",
+    alt: "Brain8 Symbol Match duration selector showing Sprint, Flow, and Max options.",
+  },
+  {
+    file: "B8_Ranked_Cognitive_Gauntlet.webp",
+    label: "Ranked Gauntlet",
+    eyebrow: "Competitive · cross-pillar mode",
+    title: "Ranked Cognitive Gauntlet",
+    description: "Take on a ranked sequence of challenges across the four cognitive pillars.",
+    alt: "Brain8 Ranked Cognitive Gauntlet mode selection with a challenge selected.",
+  },
+] as const satisfies readonly CaptureOption[];
+
+const progressionCaptures = [
+  {
+    file: "B8_Results_Symbol_Match.webp",
+    label: "Results",
+    eyebrow: "Completed round",
+    title: "Round results",
+    description: "Review the recorded score and round details after a Symbol Match baseline.",
+    alt: "Brain8 Symbol Match completed-round results screen.",
+  },
+  {
+    file: "B8_Progression_Logic_History.webp",
+    label: "History",
+    eyebrow: "Personal history",
+    title: "Game history",
+    description: "See a recorded Symbol Match entry and its personal-best marker.",
+    alt: "Brain8 Logic history screen showing a recorded Symbol Match entry and personal-best marker.",
+  },
+  {
+    file: "B8_Progression_Missions.webp",
+    label: "Missions",
+    eyebrow: "Daily missions",
+    title: "Daily tasks",
+    description: "A captured view of the daily mission list.",
+    alt: "Brain8 Daily Missions screen showing a list of tasks.",
+  },
+  {
+    file: "B8_Progression_Trophies.webp",
+    label: "Trophies",
+    eyebrow: "Milestones",
+    title: "Trophy collection",
+    description: "Browse the milestone trophies shown in the captured account.",
+    alt: "Brain8 Trophies screen showing milestone cards and progress bars.",
+  },
+] as const satisfies readonly CaptureOption[];
 
 export default function Home() {
   const preview = readBrain8Preview();
@@ -42,9 +97,40 @@ export default function Home() {
       </section>
 
       <section className="section-shell overview" aria-label="Brain8 at a glance">
-        <div><Grid2X2 aria-hidden="true" /><p><strong>4 cognitive pillars</strong><span>Logic, Calculation, Spatial and Memory</span></p></div>
+        <div><Grid2X2 aria-hidden="true" /><p><strong>4 cognitive pillars</strong><span>Logic, Calculation, Spatial and Memory &amp; Focus</span></p></div>
         <div><Timer aria-hidden="true" /><p><strong>15–30 second rounds</strong><span>Sprint, Flow and Max</span></p></div>
-        <div><Crosshair aria-hidden="true" /><p><strong>Ranked Gauntlet</strong><span>Challenges across all four pillars</span></p></div>
+        <div><Crosshair aria-hidden="true" /><p><strong>Ranked Cognitive Gauntlet</strong><span>Challenges across all four pillars</span></p></div>
+      </section>
+
+      <section className="section-shell content-section app-tour" aria-labelledby="app-tour-heading">
+        <div className="section-heading section-heading-row">
+          <h2 id="app-tour-heading">The game behind the glow.</h2>
+          <p>From the Play hub to the challenge roster.</p>
+        </div>
+        <div className="app-captures">
+          <article className="app-capture glass" style={{ "--capture-accent": "#BB7CFA" } as CSSProperties}>
+            <figure className="app-capture-figure">
+              <Image src="/images/gameplay/B8_Main_Screen.webp" width={440} height={956} sizes="(max-width: 650px) 35vw, (max-width: 1100px) 20vw, 230px" alt="Brain8 Play hub with the animated emblem, Daily Check-Up shortcuts, and app navigation." loading="lazy" />
+              <figcaption>Play hub · In-app preview</figcaption>
+            </figure>
+            <div className="app-capture-copy">
+              <span className="capture-eyebrow">Brain8 · Play</span>
+              <h3>Start at the Play hub.</h3>
+              <p>Daily Check-Up choices and the main app navigation surround the animated Brain8 emblem.</p>
+            </div>
+          </article>
+          <article className="app-capture glass" style={{ "--capture-accent": "#70A5FF" } as CSSProperties}>
+            <figure className="app-capture-figure">
+              <Image src="/images/gameplay/B8_Practice_Lab.webp" width={440} height={956} sizes="(max-width: 650px) 35vw, (max-width: 1100px) 20vw, 230px" alt="Brain8 Practice Lab roster with four pillar filters and game tiles." loading="lazy" />
+              <figcaption>Practice Lab · In-app preview</figcaption>
+            </figure>
+            <div className="app-capture-copy">
+              <span className="capture-eyebrow">Explore · Practice Lab</span>
+              <h3>Find a challenge.</h3>
+              <p>Browse the arcade roster, filter by cognitive pillar, and inspect available challenges.</p>
+            </div>
+          </article>
+        </div>
       </section>
 
       <Showcase />
@@ -64,11 +150,9 @@ export default function Home() {
             </article>
           ))}
         </div>
-        <article className="ranked-strip glass">
-          <Crosshair size={28} aria-hidden="true" />
-          <div><h3>Ranked Cognitive Gauntlet</h3><p>Take on a sequence of challenges across the four pillars.</p></div>
-          <a className="button button-secondary" href="#preview">See game previews</a>
-        </article>
+        <div className="modes-preview">
+          <CaptureSelector items={modeCaptures} ariaLabel="Game mode screenshots" accent="#D18AFF" />
+        </div>
       </section>
 
       <section className="section-shell content-section" id="progression" aria-labelledby="progress-heading">
@@ -79,15 +163,12 @@ export default function Home() {
               <span className="progress-feature-icon"><TrendingUp size={22} aria-hidden="true" /></span>
               <div>
                 <h3>Personal bests</h3>
-                <p>In Focus Count, you can see your best score and the target to win before you play. Choose a 15-, 20-, or 30-second round and take another run at your best.</p>
+                <p>Review completed rounds, recorded scores, and personal-best markers across your game history.</p>
               </div>
             </div>
             <a className="button button-secondary" href="#preview">Explore game previews</a>
           </div>
-          <figure className="progress-capture">
-            <Image src="/images/IMG_5383-gallery.webp" width={780} height={1104} sizes="(max-width: 650px) 66vw, 255px" alt="Brain8 Focus Count showing the best score, target to win and round duration options" />
-            <figcaption>Focus Count · In-app preview</figcaption>
-          </figure>
+          <CaptureSelector items={progressionCaptures} ariaLabel="Progression screenshots" accent="#63E0B5" />
         </div>
       </section>
 

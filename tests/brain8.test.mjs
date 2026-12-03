@@ -83,20 +83,28 @@ test("survives an unavailable or throwing browser Canvas context", () => {
   }
 });
 
-test("keeps the ranked mode cross-pillar and unsupported content out of game filters", async () => {
+test("shows the eight approved mini-games in the approved pillar sequence", async () => {
   const file = new URL("../lib/arcade.ts", import.meta.url);
   const { outputText } = ts.transpileModule(readFileSync(file, "utf8"), {
     fileName: "arcade.ts",
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   });
   const { gamePreviews } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
-  assert.equal(gamePreviews("all").length, 5);
-  assert.equal(gamePreviews("all").filter((game) => !game.pillar)[0].name, "Ranked Gauntlet");
-  assert.ok(gamePreviews("all").every((game) => game.name !== "Daily Spin"));
-  assert.deepEqual(gamePreviews("calculation"), []);
-  assert.deepEqual(gamePreviews("logic").map((game) => game.name), ["Symmetry Pegs"]);
-  assert.deepEqual(gamePreviews("spatial").map((game) => game.name), ["3D Cube Stack", "Focus Count"]);
-  assert.deepEqual(gamePreviews("memory").map((game) => game.name), ["Matrix Pulse"]);
+  const all = gamePreviews("all");
+  assert.equal(all.length, 8);
+  assert.deepEqual(all.map((game) => game.name), [
+    "Tactile Scales", "Operator Pop", "3D Cube Stack", "Stroop Drops",
+    "Symbol Match", "Time Difference", "Analog PSI Gauge", "Order Recall",
+  ]);
+  assert.ok(all.every((game) => game.pillar));
+  assert.deepEqual(gamePreviews("logic").map((game) => game.name), ["Tactile Scales", "Symbol Match"]);
+  assert.deepEqual(gamePreviews("calculation").map((game) => game.name), ["Operator Pop", "Time Difference"]);
+  assert.deepEqual(gamePreviews("spatial").map((game) => game.name), ["3D Cube Stack", "Analog PSI Gauge"]);
+  assert.deepEqual(gamePreviews("memory").map((game) => game.name), ["Stroop Drops", "Order Recall"]);
+  const orderRecall = all.find((game) => game.name === "Order Recall");
+  assert.deepEqual(orderRecall.screens.map(({ label }) => label), ["Memorize", "Recall"]);
+  assert.deepEqual(orderRecall.screens.map(({ file }) => file), ["B8_Memory_Order_Recall_Reveal.webp", "B8_Memory_Order_Recall.webp"]);
+  assert.ok(all.every((game) => game.name !== "Ranked Cognitive Gauntlet"));
 });
 
 test("activates each store only for an HTTPS listing on its platform", () => {

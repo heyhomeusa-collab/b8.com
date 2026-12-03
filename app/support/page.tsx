@@ -20,7 +20,7 @@ export default function Support() {
       </section>
       <section>
         <h2>What are the four cognitive pillars?</h2>
-        <p>Brain8 groups its challenges into Logic, Calculation, Spatial Reasoning, and Memory &amp; AI. See the <Link href="/#pillars">four pillars</Link> for game examples.</p>
+        <p>Brain8 groups its challenges into Logic, Calculation, Spatial, and Memory &amp; Focus. See the <Link href="/#pillars">four pillars</Link> for game examples.</p>
       </section>
       <section>
         <h2>How do I report a bug?</h2>

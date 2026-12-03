@@ -16,20 +16,11 @@ npm run build
 
 Visit [localhost:3000](http://localhost:3000). Use `npm start` to serve a production build locally.
 
-## Brand and screenshots
+## Brand and gameplay screenshots
 
-The approved emblem, hero lockup, title-only mark and favicon are the `brain8-*` assets in `public/images/`.
+The approved emblem, hero lockup, title-only mark and favicon are the `brain8-*` assets in `public/images/`. Gameplay captures live in `public/images/gameplay/` as local, optimized WebP files at their native 440 × 956 dimensions. The game gallery uses this order: Tactile Scales, Operator Pop, 3D Cube Stack, Stroop Drops, Symbol Match, Time Difference, Analog PSI Gauge and Order Recall. Order Recall has separate Memorize and Recall views within one game entry.
 
-Use the exact capitalization below when updating gameplay screenshots. The gallery displays a placeholder if a screenshot is unavailable.
-
-| Filename | Use |
-| --- | --- |
-| `IMG_5349.PNG` | Ranked Cognitive Gauntlet |
-| `IMG_5384.PNG` | 3D Cube Stack |
-| `IMG_5385.PNG` | Matrix Pulse |
-| `IMG_4887.PNG` | Symmetry Pegs |
-| `IMG_5383.PNG` | Focus Count |
-| `IMG_5379.PNG` | Daily Spin |
+The screenshot set also includes the Play hub and Practice Lab, timed-mode and Ranked Cognitive Gauntlet views, Symbol Match results and history, and Missions and Trophies. Mission definitions, trophy rewards, balances and free baseline offers can change; review the captured details with the product owner before publication. Do not use the capture package's original JPEGs or internal contact sheet as website assets.
 
 ## Store launch
 
