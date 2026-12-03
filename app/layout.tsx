@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   applicationName: "Brain8",
   publisher: "HeyHome LLC",
   icons: {
-    icon: [{ url: "/images/mark.svg", type: "image/svg+xml" }, { url: "/images/logo.webp", type: "image/webp" }],
+    icon: [{ url: "/images/brain8-icon.png", type: "image/png", sizes: "96x96" }],
   },
   openGraph: {
     type: "website",
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
+    images: [{ url: "/images/brain8-hero-lockup.webp", width: 1198, height: 389, alt: "Brain8 Cognitive Arcade" }],
   },
 };
 

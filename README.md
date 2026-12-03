@@ -10,6 +10,7 @@ Use Node.js 22 or newer. The Next.js project lives at the repository root.
 npm install
 npm run dev
 npm run lint
+npm test
 npm run build
 ```
 
@@ -17,21 +18,37 @@ Visit [localhost:3000](http://localhost:3000). Use `npm start` to serve a produc
 
 ## Brand and screenshots
 
-Place the original files in `public/images/` using the exact capitalization below. The site displays placeholders until the files are available.
+The approved emblem, hero lockup, title-only mark and favicon are the `brain8-*` assets in `public/images/`.
+
+Use the exact capitalization below when updating gameplay screenshots. The gallery displays a placeholder if a screenshot is unavailable.
 
 | Filename | Use |
 | --- | --- |
-| `logo.webp` | Navigation, footer, and favicon |
 | `IMG_5349.PNG` | Ranked Cognitive Gauntlet |
 | `IMG_5384.PNG` | 3D Cube Stack |
 | `IMG_5385.PNG` | Matrix Pulse |
 | `IMG_4887.PNG` | Symmetry Pegs |
 | `IMG_5383.PNG` | Focus Count |
-| `IMG_5379.PNG` | More Gameplay (daily reward wheel) |
+| `IMG_5379.PNG` | Daily Spin |
 
 ## Store launch
 
-Set `iosUrl` and `androidUrl` in `lib/storeConfig.ts` to the live HTTPS store listing URLs. Each platform switches independently from its prelaunch card to a scannable QR code and store link on the next deployment.
+After verifying the listings, set `iosUrl` and `androidUrl` in `lib/storeConfig.ts` to their HTTPS URLs. Each platform switches independently from Coming Soon to a direct store link and a desktop QR code on the next deployment.
+
+## Local design tuning
+
+Run `npm run dev`. For optional, reproducible overrides, create the ignored `brain8-preview.local.json` in the project root, then reload the page in development. Keep a copy of the JSON to repeat a particular setup. The production build always uses the approved defaults.
+
+```json
+{
+  "intensity": 1.5, "spread": 0.8, "speed": 1,
+  "logoWidth": 87, "opacityMin": 0.89, "opacityMax": 1, "logoOffset": 0,
+  "titleScale": 1, "spacing": 1, "brightness": 1,
+  "glassOpacity": 0.72, "cardGlow": 0.11, "viewport": 0
+}
+```
+
+`viewport` caps the landing area width in pixels for layout review. Use the browser viewport controls to exercise actual media queries. Use 0 for the normal full-width preview.
 
 ## Vercel deployment
 

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "description": "Brain8 independent background and foreground logo settings",
+  "background": {
+    "theme": "dark",
+    "palette": "spectrum",
+    "spread": 0.8,
+    "intensity": 1.5,
+    "orbitalSpeed": 1,
+    "electronCount": 4,
+    "rippleCount": 4,
+    "rippleStrength": 2.5,
+    "ribbonCount": 24,
+    "angle": 90
+  },
+  "logo": {
+    "widthPercent": 87,
+    "fadeEnabled": true,
+    "minOpacity": 0.89,
+    "maxOpacity": 1,
+    "cycleSeconds": 12,
+    "levitation": true
+  },
+  "synapsePulse": {
+    "enabled": true,
+    "intensity": 2,
+    "durationSeconds": 1.4
+  },
+  "previewLayout": "max"
+}

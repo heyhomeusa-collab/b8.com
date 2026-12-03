@@ -1,40 +1,26 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ImageIcon, Timer } from "lucide-react";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { Box, Brain, ChevronLeft, ChevronRight, Divide, Shapes } from "lucide-react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AssetImage } from "@/components/AssetImage";
+import { games, pillars, type ArcadeGame, type Pillar } from "@/lib/arcade";
 
-const games = [
-  { name: "Ranked Gauntlet", file: "IMG_5349.PNG", pillar: "All four pillars", caption: "Take on 36 games across four pillars in the ranked Cognitive Gauntlet." },
-  { name: "3D Cube Stack", file: "IMG_5384.PNG", pillar: "Spatial", caption: "Count every cube in the structure, including the ones hidden underneath." },
-  { name: "Matrix Pulse", file: "IMG_5385.PNG", pillar: "Memory & AI", caption: "Memorize the cells that flash on a 4×4 grid and tap them back from memory." },
-  { name: "Symmetry Pegs", file: "IMG_4887.PNG", pillar: "Logic", caption: "Find the mirror positions and complete the pattern by placing the missing pegs." },
-  { name: "Focus Count", file: "IMG_5383.PNG", pillar: "Spatial", caption: "Scan the field, count the targets, and choose how long you want the round to last." },
-  { name: "More Gameplay", file: "IMG_5379.PNG", pillar: "Daily rewards", caption: "Spin the daily reward wheel for a chance to win an in-game prize." },
-];
+const icons = { logic: Shapes, calculation: Divide, spatial: Box, memory: Brain };
+type Filter = Pillar | "all";
 
-function indexAt(index: number) {
-  return (index + games.length) % games.length;
+function wrap(index: number, count: number) {
+  return (index + count) % count;
 }
 
-function Phone({ index, eager = false }: { index: number; eager?: boolean }) {
-  const game = games[index];
-
+function Phone({ game, primary = false }: { game: ArcadeGame; primary?: boolean }) {
   return (
-    <div className="phone glass">
+    <div className="phone-frame">
       <div className="phone-screen">
         <AssetImage
           src={`/images/${game.file}`}
-          alt={`Brain8 ${game.name} screenshot`}
-          sizes="(max-width: 600px) 64vw, 240px"
-          eager={eager}
-          fallback={
-            <div className="phone-fallback">
-              <ImageIcon size={32} strokeWidth={1.25} aria-hidden="true" />
-              <span>{game.name}</span>
-              <small>Screenshot coming soon</small>
-            </div>
-          }
+          alt={primary ? `Brain8 ${game.name} app screen` : ""}
+          sizes="(max-width: 560px) 55vw, 245px"
+          fallback={<span className="phone-fallback">Screenshot unavailable</span>}
         />
       </div>
     </div>
@@ -42,103 +28,123 @@ function Phone({ index, eager = false }: { index: number; eager?: boolean }) {
 }
 
 export function Showcase() {
+  const [filter, setFilter] = useState<Filter>("all");
   const [active, setActive] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const swipeStart = useRef<{ x: number; y: number } | null>(null);
-  const game = games[active];
-  const previous = indexAt(active - 1);
-  const next = indexAt(active + 1);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const displayed = games.filter((game) => filter === "all" || game.pillar === filter);
+  const game = displayed[active];
+  const canCycle = displayed.length > 1;
+  const previous = canCycle ? displayed[wrap(active - 1, displayed.length)] : null;
+  const next = canCycle ? displayed[wrap(active + 1, displayed.length)] : null;
 
-  function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    let selected: number;
+  function selectFilter(value: Filter) {
+    if (value === filter) return;
+    setFilter(value);
+    setActive(0);
+  }
+
+  function move(delta: number) {
+    if (canCycle) setActive((index) => wrap(index + delta, displayed.length));
+  }
+
+  function handleKeys(event: KeyboardEvent<HTMLElement>) {
+    if (!canCycle) return;
     switch (event.key) {
-      case "ArrowLeft": selected = indexAt(index - 1); break;
-      case "ArrowRight": selected = indexAt(index + 1); break;
-      case "Home": selected = 0; break;
-      case "End": selected = games.length - 1; break;
+      case "ArrowLeft": move(-1); break;
+      case "ArrowRight": move(1); break;
+      case "Home": setActive(0); break;
+      case "End": setActive(displayed.length - 1); break;
       default: return;
     }
     event.preventDefault();
-    setActive(selected);
-    tabs.current[selected]?.focus();
   }
 
   return (
-    <section id="preview" className="section-shell content-section showcase-section" aria-labelledby="preview-heading">
-      <div className="section-heading">
-        <h2 id="preview-heading">Inside the arcade.</h2>
-        <p>Explore the games, from ranked runs to quick bursts.</p>
-      </div>
-      <div className="showcase-tabs" role="tablist" aria-label="Game previews">
-        {games.map((item, index) => (
-          <button
-            key={item.file}
-            ref={(node) => { tabs.current[index] = node; }}
-            type="button"
-            id={`preview-tab-${index}`}
-            role="tab"
-            aria-selected={active === index}
-            aria-controls={`preview-panel-${index}`}
-            tabIndex={active === index ? 0 : -1}
-            onClick={() => setActive(index)}
-            onKeyDown={(event) => navigateTabs(event, index)}
-          >
-            {item.name}
-          </button>
-        ))}
-      </div>
-      {games.map((item, index) => (
-        <div
-          key={item.file}
-          id={`preview-panel-${index}`}
-          role="tabpanel"
-          aria-labelledby={`preview-tab-${index}`}
-          hidden={index !== active}
-          tabIndex={0}
-        >
-          {index === active && (
+    <>
+      <section className="section-shell content-section" id="pillars" aria-labelledby="pillars-heading">
+        <div className="section-heading section-heading-row">
+          <h2 id="pillars-heading">Four ways to play.</h2>
+          <p>Pick a pillar to see how it plays.</p>
+        </div>
+        <div className="pillars-grid">
+          {pillars.map(({ id, name, color, detail }) => {
+            const Icon = icons[id];
+            return (
+              <article className="pillar-card glass" key={id} style={{ "--accent": color } as CSSProperties} data-selected={filter === id}>
+                <span className="pillar-icon"><Icon size={25} strokeWidth={1.65} aria-hidden="true" /></span>
+                <h3>{name}</h3>
+                <p>{detail}</p>
+                <a href="#preview" aria-label={`Explore ${name} games`} onClick={() => selectFilter(id)}>Explore games <ChevronRight size={15} aria-hidden="true" /></a>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+      <section className="section-shell content-section" id="preview" aria-labelledby="preview-heading">
+        <div className="section-heading section-heading-row">
+          <h2 id="preview-heading">Inside the arcade.</h2>
+          <p>See real screens from Brain8.</p>
+        </div>
+        <div className="gallery glass" role="region" aria-roledescription="carousel" aria-label="Brain8 gameplay previews" onKeyDown={handleKeys}>
+          <div className="gallery-filters" role="group" aria-label="Filter game previews">
+            <button type="button" aria-pressed={filter === "all"} onClick={() => selectFilter("all")}>All games</button>
+            {pillars.map(({ id, name }) => (
+              <button type="button" key={id} aria-pressed={filter === id} onClick={() => selectFilter(id)}>{name}</button>
+            ))}
+          </div>
+          {game ? (
             <>
-              <div
-                className="showcase-stage"
-                onTouchStart={(event) => {
-                  const touch = event.touches[0];
-                  swipeStart.current = { x: touch.clientX, y: touch.clientY };
-                }}
-                onTouchCancel={() => { swipeStart.current = null; }}
-                onTouchEnd={(event) => {
-                  const start = swipeStart.current;
-                  swipeStart.current = null;
-                  const touch = event.changedTouches[0];
-                  if (!start || !touch) return;
-                  const dx = touch.clientX - start.x;
-                  const dy = touch.clientY - start.y;
-                  if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-                    setActive(indexAt(active + (dx < 0 ? 1 : -1)));
-                  }
-                }}
-              >
-                <button className="phone-peek phone-previous" type="button" onClick={() => setActive(previous)} aria-label={`Preview ${games[previous].name}`}>
-                  <Phone key={previous} index={previous} />
-                </button>
-                <div className="phone-primary"><Phone index={active} eager /></div>
-                <button className="phone-peek phone-next" type="button" onClick={() => setActive(next)} aria-label={`Preview ${games[next].name}`}>
-                  <Phone key={next} index={next} />
-                </button>
+              <div className="gallery-board">
+                <div
+                  className="phone-stage"
+                  onTouchStart={(event) => {
+                    const contact = event.touches[0];
+                    touchStart.current = { x: contact.clientX, y: contact.clientY };
+                  }}
+                  onTouchCancel={() => { touchStart.current = null; }}
+                  onTouchEnd={(event) => {
+                    const start = touchStart.current;
+                    touchStart.current = null;
+                    const contact = event.changedTouches[0];
+                    if (!start || !contact) return;
+                    const horizontal = contact.clientX - start.x;
+                    const vertical = contact.clientY - start.y;
+                    if (Math.abs(horizontal) > 42 && Math.abs(horizontal) > Math.abs(vertical) * 1.3) move(horizontal < 0 ? 1 : -1);
+                  }}
+                >
+                  {previous && <button type="button" className="device-side device-left" aria-label={`Preview previous game: ${previous.name}`} onClick={() => move(-1)}><Phone key={previous.file} game={previous} /></button>}
+                  <div key={game.file} className="device-hero"><Phone game={game} primary /></div>
+                  {next && displayed.length > 2 && <button type="button" className="device-side device-right" aria-label={`Preview next game: ${next.name}`} onClick={() => move(1)}><Phone key={next.file} game={next} /></button>}
+                </div>
+                <div className="game-info">
+                  <div role="status">
+                    <span className="game-label">{game.label}</span>
+                    <h3>{game.name}</h3>
+                    <p>{game.caption}</p>
+                  </div>
+                  <div className="showcase-controls" aria-label="Change preview">
+                    <button type="button" onClick={() => move(-1)} aria-label="Previous game" disabled={!canCycle}><ChevronLeft size={21} aria-hidden="true" /></button>
+                    <span aria-label={`Preview ${active + 1} of ${displayed.length}`}>{active + 1} / {displayed.length}</span>
+                    <button type="button" onClick={() => move(1)} aria-label="Next game" disabled={!canCycle}><ChevronRight size={21} aria-hidden="true" /></button>
+                  </div>
+                </div>
               </div>
-              <div className="showcase-caption">
-                <span className="pillar-badge">{game.pillar}</span>
-                <p>{game.caption}</p>
-                <span className="burst-tag"><Timer size={15} aria-hidden="true" /> 15s Sprint · 20s Flow · 30s Max</span>
+              <div className="gallery-games" role="group" aria-label="Select a game">
+                {displayed.map((item, index) => (
+                  <button key={item.file} type="button" aria-pressed={active === index} onClick={() => setActive(index)}>{item.name}</button>
+                ))}
               </div>
             </>
+          ) : (
+            <div className="gallery-empty" role="status">
+              <Divide size={32} aria-hidden="true" />
+              <h3>Calculation</h3>
+              <p>There’s no Calculation screenshot in this gallery yet.</p>
+              <button type="button" className="button button-secondary" onClick={() => selectFilter("all")}>Show all previews</button>
+            </div>
           )}
         </div>
-      ))}
-      <div className="showcase-controls">
-        <button type="button" onClick={() => setActive(previous)} aria-label="Previous game"><ChevronLeft size={19} /></button>
-        <span aria-live="polite" aria-atomic="true"><span className="sr-only">{game.name}, game </span>{active + 1} / {games.length}</span>
-        <button type="button" onClick={() => setActive(next)} aria-label="Next game"><ChevronRight size={19} /></button>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

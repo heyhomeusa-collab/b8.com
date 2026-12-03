@@ -1,60 +1,86 @@
 import type { Metadata } from "next";
-import { ArrowDown } from "lucide-react";
+import Image from "next/image";
+import { Crosshair, Grid2X2, Timer, TrendingUp } from "lucide-react";
+import type { CSSProperties } from "react";
 import { DownloadHub } from "@/components/DownloadHub";
-import { ParticleBrain } from "@/components/ParticleBrain";
+import { LivingBrand } from "@/components/LivingBrand";
 import { Showcase } from "@/components/Showcase";
-import { SITE_DESCRIPTION } from "@/lib/site";
+import { burstModes } from "@/lib/arcade";
+import { readBrain8Preview } from "@/lib/brain8Preview";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const pillars = [
-  { name: "Logic", color: "#8B5CF6", detail: "Find rules, solve patterns, and test visual symmetry in games like Symmetry Pegs." },
-  { name: "Calculation", color: "#F59E0B", detail: "Work through mental arithmetic and make quick decisions with numbers under pressure." },
-  { name: "Spatial", color: "#4F86F7", detail: "Scan quickly and judge depth in challenges like 3D Cube Stack and Focus Count." },
-  { name: "Memory & AI", color: "#10B981", detail: "Recall grids and sequences at an adaptive pace in games like Matrix Pulse." },
-];
-
-const emblems = [
-  "M18 4 32 29H4Z M18 4v25 M11 17h14",
-  "M18 4 31 29H5Z M11 17h14 M9 22h18 M12 29l6-11 6 11",
-  "M18 4 31 13v13l-13 7-13-7V13Z M5 13l13 8 13-8 M18 21v12",
-  "M18 4 26 17H10Z M10 18l8 13H2Z M26 18l8 13H18Z",
-];
-
 export default function Home() {
+  const preview = readBrain8Preview();
+  const tuning = {
+    "--title-scale": preview.titleScale,
+    "--section-spacing": preview.spacing,
+    "--field-brightness": preview.brightness,
+    "--glass-opacity": preview.glassOpacity,
+    "--card-glow": preview.cardGlow,
+    maxWidth: preview.viewport ? `${preview.viewport}px` : undefined,
+  } as CSSProperties;
+
   return (
-    <main id="main">
-      <section className="hero min-h-[90svh]" aria-labelledby="hero-heading">
-        <div className="hero-copy">
-          <h1 id="hero-heading">Sharpen every pillar<br />of <span>your mind.</span></h1>
-          <p>{SITE_DESCRIPTION}</p>
-        </div>
-        <ParticleBrain />
+    <main id="main" className="landing" tabIndex={-1} style={tuning}>
+      <section className="hero" aria-labelledby="hero-heading">
+        <LivingBrand settings={preview} />
+        <picture className="hero-lockup">
+          <source media="(max-width: 650px)" srcSet="/images/brain8-hero-lockup-compact.webp" />
+          <Image src="/images/brain8-hero-lockup.webp" alt="Brain8 Cognitive Arcade" width={1198} height={389} loading="eager" />
+        </picture>
+        <h1 id="hero-heading">Your mind. Your next level.</h1>
+        <p>Fast-paced cognitive challenges across four pillars. Play in seconds. Challenge yourself. Come back for more.</p>
         <div className="hero-actions">
-          <a className="button button-primary" href="#download">Get Brain8 <ArrowDown size={17} aria-hidden="true" /></a>
-          <a className="hero-secondary" href="#pillars">Explore the 4 Pillars <ArrowDown size={15} aria-hidden="true" /></a>
+          <a className="button button-primary" href="#download">Get Brain8</a>
+          <a className="button button-secondary" href="#pillars">Explore the arcade</a>
         </div>
       </section>
-      <section id="pillars" className="section-shell content-section pillars-section" aria-labelledby="pillars-heading">
-        <div className="section-heading">
-          <h2 id="pillars-heading">The four cognitive pillars.</h2>
+
+      <section className="section-shell overview" aria-label="Brain8 at a glance">
+        <div><Grid2X2 aria-hidden="true" /><p><strong>4 cognitive pillars</strong><span>Logic, Calculation, Spatial and Memory</span></p></div>
+        <div><Timer aria-hidden="true" /><p><strong>15–30 second rounds</strong><span>Sprint, Flow and Max</span></p></div>
+        <div><Crosshair aria-hidden="true" /><p><strong>Ranked Gauntlet</strong><span>Challenges across all four pillars</span></p></div>
+      </section>
+
+      <Showcase />
+
+      <section className="section-shell content-section" id="modes" aria-labelledby="modes-heading">
+        <div className="section-heading section-heading-row">
+          <h2 id="modes-heading">Play your way.</h2>
+          <p>Choose how long you want to play a timed round.</p>
         </div>
-        <div className="pillars-grid">
-          {pillars.map(({ name, color, detail }, index) => (
-            <article className="pillar-card glass" key={name}>
-              <div className="pillar-top">
-                <span className="pillar-index">0{index + 1}</span>
-                <svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true">
-                  <path d={emblems[index]} fill={color} fillOpacity=".09" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
-                </svg>
-              </div>
+        <div className="mode-grid">
+          {burstModes.map(({ name, seconds, color, detail }) => (
+            <article className="mode-card glass" key={name} style={{ "--accent": color } as CSSProperties}>
+              <Timer size={24} aria-hidden="true" />
+              <p className="mode-time">{seconds}<span>s</span></p>
               <h3>{name}</h3>
               <p>{detail}</p>
             </article>
           ))}
         </div>
+        <article className="ranked-strip glass">
+          <Crosshair size={28} aria-hidden="true" />
+          <div><h3>Ranked Cognitive Gauntlet</h3><p>Take on a sequence of challenges across the four pillars.</p></div>
+          <a className="button button-secondary" href="#preview">See game previews</a>
+        </article>
       </section>
-      <Showcase />
+
+      <section className="section-shell content-section" id="progression" aria-labelledby="progress-heading">
+        <div className="progress-card glass">
+          <div className="progress-copy">
+            <TrendingUp size={30} aria-hidden="true" />
+            <h2 id="progress-heading">More than a game.<br />A journey.</h2>
+            <p>Revisit your favorite challenges and see how each round compares with your best score.</p>
+            <a className="button button-secondary" href="#preview">Explore game previews</a>
+          </div>
+          <div className="progress-capture">
+            <Image src="/images/IMG_5383.PNG" width={1320} height={1868} sizes="(max-width: 650px) 66vw, 255px" alt="Focus Count results and best score in Brain8" />
+          </div>
+        </div>
+      </section>
+
       <DownloadHub />
     </main>
   );
